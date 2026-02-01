@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sesión 6A – Vigilancia sanitaria, inspección y régimen sancionador</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+ body{font-family:system-ui,Arial,sans-serif;max-width:1100px;margin:24px;line-height:1.35}
+ h1{margin-bottom:6px}
+ .card{border:1px solid #ddd;border-radius:14px;padding:16px;margin:14px 0}
+ .muted{opacity:.75}
+ input,select{padding:7px;border-radius:8px;border:1px solid #ccc}
+ button{padding:10px 14px;border-radius:10px;border:1px solid #222;background:#fff;cursor:pointer}
+ button:hover{background:#f6f6f6}
+ .feedback{font-weight:700;margin-top:8px}
+ label{display:block;margin:4px 0}
+</style>
+</head>
+<body>
+
+<h1>Sesión 6A – Actividad de consolidación</h1>
+<p class="muted">
+Vigilancia sanitaria, régimen de inspección y régimen sancionador.  
+Actividad <b>no evaluable</b>, autocorregible.
+</p>
+
+<div class="card">
+<h2>1) Completa los huecos</h2>
+<ol id="huecos"></ol>
+</div>
+
+<div class="card">
+<h2>2) Verdadero / Falso</h2>
+<div id="vf"></div>
+</div>
+
+<div class="card">
+<h2>3) Relaciona conceptos</h2>
+<ol id="relacion"></ol>
+</div>
+
+<div class="card">
+<h2>4) Mini-test final (15 preguntas)</h2>
+<ol id="test"></ol>
+</div>
+
+<div class="card">
+<button onclick="corregir()">Corregir</button>
+<button onclick="cargar()">Reiniciar</button>
+<p class="feedback" id="total"></p>
+</div>
+
+<script>
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+
+const HUECOS=[
+ {q:"La vigilancia médica se basa en los principios generales de la ____ del Trabajo.",a:"medicina"},
+ {q:"El examen de salud previo es obligatorio para trabajadores de categoría ____.",a:"a"},
+ {q:"Los exámenes de salud periódicos del personal A se realizan cada ____ meses.",a:"12"},
+ {q:"La vigilancia sanitaria especial se realizará ante irradiaciones próximas o superiores a los límites de ____.",a:"dosis"},
+ {q:"El historial médico debe archivarse hasta los ____ años del trabajador.",a:"75"}
+];
+
+const VF=[
+ {t:"La vigilancia médica tiene como objetivo prevenir efectos biológicos no deseados.",k:true},
+ {t:"El examen de salud previo se realiza a todos los trabajadores expuestos.",k:false},
+ {t:"Los reconocimientos periódicos del personal A incluyen examen clínico general.",k:true},
+ {t:"El historial médico solo incluye datos dosimétricos.",k:false},
+ {t:"El CSN puede inspeccionar instalaciones radiactivas de uso médico.",k:true}
+];
+
+const REL=[
+ {q:"Examen de salud previo",a:"Historia clinica e historial dosimetrico"},
+ {q:"Apto en determinadas condiciones",a:"Puede trabajar con RI bajo criterios medicos"},
+ {q:"CSN",a:"Inspeccion de instalaciones"},
+ {q:"Infraccion leve",a:"Deficiencias administrativas"},
+ {q:"Infraccion muy grave",a:"Exceder limites de dosis"}
+];
+
+const TEST=[
+ {q:"El objetivo de la vigilancia medica es:",
+  o:["Sancionar al trabajador","Prevenir efectos biologicos no deseados","Controlar instalaciones","Evaluar equipos"],c:1},
+ {q:"El examen de salud previo tiene por objeto obtener:",
+  o:["Solo la historia clinica","Historia clinica e historial dosimetrico","Solo historial dosimetrico","Solo examen fisico"],c:1},
+ {q:"Los examenes de salud periodicos del personal A se realizan:",
+  o:["Cada 6 meses","Cada 12 meses","Cada 5 años","Cuando lo solicite el trabajador"],c:1},
+ {q:"La vigilancia sanitaria especial se realizara ante:",
+  o:["Cualquier exposicion","Irradiaciones proximas a limites","Exposiciones medicas","Formacion"],c:1},
+ {q:"Desde el punto de vista medico, un trabajador puede ser clasificado como:",
+  o:["A y B","Apto, apto con condiciones o no apto","Categoria A o B","Publico"],c:1},
+ {q:"La vigilancia medica la realiza:",
+  o:["El CSN","El titular","El Servicio de Prevencion","El trabajador"],c:2},
+ {q:"El historial medico del trabajador A se archiva:",
+  o:["10 años","20 años","Hasta 75 años y minimo 30","Solo mientras trabaja"],c:2},
+ {q:"El CSN puede inspeccionar:",
+  o:["Solo hospitales","Instalaciones radiactivas y UPR","Solo centrales","Solo laboratorios"],c:1},
+ {q:"En una inspeccion se verifica:",
+  o:["Solo formacion","Cumplimiento legal y tecnico","Solo señalizacion","Solo dosimetria"],c:1},
+ {q:"El titular esta obligado a:",
+  o:["Limitar inspecciones","Facilitar acceso e informacion","Avisar al trabajador","Sancionar"],c:1},
+ {q:"Una infraccion leve es:",
+  o:["Exceder limites","No señalizar zona controlada","No actualizar protocolo medico","Ocultar informacion"],c:2},
+ {q:"Una infraccion grave es:",
+  o:["No señalizar zona vigilada","No informar a trabajadores","No registrar dosis","Exposicion medica"],c:1},
+ {q:"Una infraccion muy grave es:",
+  o:["No archivar calculos","No señalizar zona vigilada","Exceder limites de dosis","No formar"],c:2},
+ {q:"Las sanciones dependen de:",
+  o:["El titular","La gravedad","La graduacion de la infraccion","El trabajador"],c:2},
+ {q:"Las infracciones se clasifican en:",
+  o:["Leves y graves","Graves y muy graves","Leves, graves y muy graves","Administrativas"],c:2}
+];
+
+function cargar(){
+ let h=document.getElementById("huecos");h.innerHTML="";
+ HUECOS.forEach(x=>h.innerHTML+=`<li>${x.q}<br><input data-a="${x.a}"></li>`);
+
+ let v=document.getElementById("vf");v.innerHTML="";
+ VF.forEach((x,i)=>v.innerHTML+=`<p>${x.t}<br>
+ <label><input type="radio" name="v${i}" value="true">V</label>
+ <label><input type="radio" name="v${i}" value="false">F</label></p>`);
+
+ let r=document.getElementById("relacion");r.innerHTML="";
+ REL.forEach(x=>r.innerHTML+=`<li>${x.q}: <input data-a="${x.a}"></li>`);
+
+ let t=document.getElementById("test");t.innerHTML="";
+ TEST.forEach((x,i)=>t.innerHTML+=`<li>${x.q}<br>`+
+ x.o.map((o,j)=>`<label><input type="radio" name="t${i}" value="${j}"> ${o}</label>`).join("")+`</li>`);
+
+ document.getElementById("total").textContent="";
+}
+
+function corregir(){
+ let score=0,max=0;
+ document.querySelectorAll("#huecos input").forEach(i=>{max++; if(norm(i.value)==norm(i.dataset.a)) score++;});
+ VF.forEach((x,i)=>{max++; let v=document.querySelector(`input[name=v${i}]:checked`); if(v && String(x.k)==v.value) score++;});
+ document.querySelectorAll("#relacion input").forEach(i=>{max++; if(norm(i.value)==norm(i.dataset.a)) score++;});
+ TEST.forEach((x,i)=>{max++; let v=document.querySelector(`input[name=t${i}]:checked`); if(v && Number(v.value)==x.c) score++;});
+ document.getElementById("total").textContent=`Resultado: ${score}/${max}`;
+}
+
+cargar();
+</script>
+
+</body>
+</html>
